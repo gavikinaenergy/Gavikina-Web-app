@@ -4,6 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@workspace/ui/components/badge";
 import { Button } from "@workspace/ui/components/button";
 import {
+	Dialog,
+	DialogClose,
+	DialogContent,
 	DialogDescription,
 	DialogFooter,
 	DialogHeader,
@@ -11,7 +14,7 @@ import {
 } from "@workspace/ui/components/dialog";
 import { ImageWithSkeleton } from "@workspace/ui/components/image-with-skeleton";
 import { Skeleton } from "@workspace/ui/components/skeleton";
-import { ArrowRight, MapPin, Zap } from "lucide-react";
+import { ArrowRight, Expand, MapPin, X, Zap } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { PROJECT_PHOTOS } from "#/lib/content";
@@ -26,6 +29,7 @@ export default function ProjectDetailModal({
 	projectId,
 }: ProjectDetailModalProps) {
 	const [activePhotoIdx, setActivePhotoIdx] = useState(0);
+	const [isFullImageOpen, setIsFullImageOpen] = useState(false);
 
 	const { data: project, isLoading } = useQuery({
 		...projectQueryOptions(projectId),
@@ -97,7 +101,7 @@ export default function ProjectDetailModal({
 						{/* Project Media */}
 						{activePhoto && (
 							<section className="space-y-3">
-								<div className="relative aspect-16/10 overflow-hidden rounded-2xl border border-navy/10 bg-navy/5">
+								<div className="relative aspect-16/10 overflow-hidden rounded-lg border border-navy/10 bg-navy/5">
 									<ImageWithSkeleton
 										src={activePhoto}
 										alt={`${project?.title ?? "Project"} installation`}
@@ -105,12 +109,50 @@ export default function ProjectDetailModal({
 										className="size-full object-cover"
 									/>
 
+									<Button
+										type="button"
+										variant="ghost"
+										size="icon-sm"
+										onClick={() => setIsFullImageOpen(true)}
+										aria-label="View full image"
+										className="absolute top-3 right-3 z-10 rounded-full bg-black/55 text-white backdrop-blur-sm hover:bg-black/70 hover:text-white"
+									>
+										<Expand className="size-4" />
+									</Button>
+
 									{photos.length > 1 && (
 										<div className="absolute bottom-3 right-3 z-10 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
 											{activePhotoIdx + 1} / {photos.length}
 										</div>
 									)}
 								</div>
+
+								<Dialog
+									open={isFullImageOpen}
+									onOpenChange={setIsFullImageOpen}
+								>
+									<DialogContent
+										showCloseButton={false}
+										className="z-[60] flex h-[90dvh] max-h-[95dvh] w-[95vw] max-w-6xl items-center justify-center overflow-hidden border-0 bg-black/95 p-2 sm:p-4"
+									>
+										<DialogTitle className="sr-only">
+											Full project image
+										</DialogTitle>
+										<ImageWithSkeleton
+											src={activePhoto}
+											alt={`${project?.title ?? "Project"} installation`}
+											skeletonClassName="bg-white/10"
+											className="size-full object-contain"
+											containerClassName="flex items-center justify-center"
+										/>
+										<DialogClose
+											aria-label="Close image viewer"
+											className="absolute top-3 right-3 z-10 flex size-8 items-center justify-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/75 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
+										>
+											<X className="size-4" />
+										</DialogClose>
+									</DialogContent>
+								</Dialog>
 
 								{photos.length > 1 && (
 									<div className="flex gap-2 overflow-x-auto pb-1">
@@ -125,7 +167,7 @@ export default function ProjectDetailModal({
 													aria-label={`View project photo ${index + 1}`}
 													aria-pressed={isActive}
 													className={[
-														"relative size-14 shrink-0 overflow-hidden rounded-lg",
+														"relative size-14 shrink-0 overflow-hidden rounded-md",
 														"border transition-all",
 														"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green/40",
 														isActive
